@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🎲 css-random — a different page every reload</title>
+  <link rel="stylesheet" href="chaos.css">
+</head>
+<body>
+
+  <!-- Shown only in browsers that don't support CSS random(). Auto-hidden by
+       chaos.css via @supports where the function works. -->
+  <div id="chaos-unsupported">
+    ⚠️ Your browser doesn't support the CSS <code>random()</code> function yet, so
+    this page is sitting still. Try <strong>Safari</strong> or recent
+    <strong>Chromium</strong> with “Experimental Web Platform Features” enabled.
+  </div>
+
+  <!-- Empty href reloads this exact page → a brand-new random universe. No JS. -->
+  <a class="chaos-reshuffle" href="" title="reload for a brand-new universe">🎲 reshuffle reality</a>
+
+  <!-- ===================== FAKE LANDING PAGE ===================== -->
+  <nav class="chaos-row">
+    <strong>◇ RandomCorp</strong>
+    <a href="">Features</a>
+    <a href="">Pricing</a>
+    <a href="">Docs</a>
+    <a href="">About</a>
+    <button class="btn" type="button">Sign in</button>
+  </nav>
+
+  <header>
+    <h1>Every Reload Is a Brand-New Dimension</h1>
+    <p>
+      One stylesheet. Zero JavaScript. Powered entirely by the native CSS
+      <code>random()</code> and <code>random-item()</code> functions, this page
+      regenerates its colors, type, layout, borders, shadows and animations from
+      scratch each time it loads. Hit refresh and meet a stranger.
+    </p>
+    <div class="chaos-row">
+      <button class="btn" type="button">Start the chaos →</button>
+      <a class="btn" href="" role="button">Roll again 🎲</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>Pick a Plan (they're all random)</h2>
+    <div class="chaos-row">
+      <article class="card">
+        <h3>Drizzle</h3>
+        <p><strong>$0</strong> / mo</p>
+        <ul>
+          <li>A few random pixels</li>
+          <li>Best-effort hues</li>
+          <li>Community entropy</li>
+        </ul>
+        <button class="btn" type="button">Choose Drizzle</button>
+      </article>
+      <article class="card">
+        <h3>Downpour</h3>
+        <p><strong>$9</strong> / mo</p>
+        <ul>
+          <li>Unlimited reseeds</li>
+          <li>Priority randomness</li>
+          <li>Themed palettes</li>
+        </ul>
+        <button class="btn" type="button">Choose Downpour</button>
+      </article>
+      <article class="card">
+        <h3>Maelstrom</h3>
+        <p><strong>$99</strong> / mo</p>
+        <ul>
+          <li>Total chaos SLA</li>
+          <li>Quantum entropy beam</li>
+          <li>A dedicated dice goblin</li>
+        </ul>
+        <button class="btn" type="button">Choose Maelstrom</button>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tell us nothing about yourself</h2>
+    <!-- Submitting just reloads (a bonus reshuffle). Pure HTML, no handlers. -->
+    <form action="">
+      <p>
+        <label>Your name<br>
+          <input type="text" name="name" placeholder="probably random too"></label>
+      </p>
+      <p>
+        <label>Email<br>
+          <input type="email" name="email" placeholder="you@entropy.dev"></label>
+      </p>
+      <p>
+        <label>Secret<br>
+          <input type="password" name="secret" placeholder="••••••••"></label>
+      </p>
+      <p>
+        <label>Chaos level: <input type="range" min="0" max="11" value="11" name="chaos"></label>
+      </p>
+      <p>
+        <label>Favorite entropy source<br>
+          <select name="source">
+            <option>Cosmic background radiation</option>
+            <option>Lava lamps</option>
+            <option>A coin, repeatedly</option>
+            <option>Vibes</option>
+          </select>
+        </label>
+      </p>
+      <p>
+        <label><input type="checkbox" name="tos" checked> I accept the unpredictable terms</label><br>
+        <label><input type="checkbox" name="news"> Send me random newsletters</label>
+      </p>
+      <fieldset>
+        <legend>Preferred dimension</legend>
+        <label><input type="radio" name="dim" checked> This one</label>
+        <label><input type="radio" name="dim"> A different one</label>
+        <label><input type="radio" name="dim"> Surprise me</label>
+      </fieldset>
+      <p>
+        <label>Anything else?<br>
+          <textarea name="notes" rows="3" placeholder="type into the void…"></textarea></label>
+      </p>
+      <div class="chaos-row">
+        <button type="submit">Submit to the void</button>
+        <button type="reset">Reset</button>
+      </div>
+    </form>
+  </section>
+
+  <hr>
+
+  <!-- ===================== KITCHEN-SINK GALLERY ===================== -->
+  <section>
+    <h2>Kitchen Sink</h2>
+    <p>Every element below is styled only by <code>chaos.css</code>. Nothing here
+      has its own CSS — the randomness comes from the library alone.</p>
+
+    <h1>Heading level 1</h1>
+    <h2>Heading level 2</h2>
+    <h3>Heading level 3</h3>
+    <h4>Heading level 4</h4>
+    <h5>Heading level 5</h5>
+    <h6>Heading level 6</h6>
+
+    <p>
+      A paragraph with <a href="">a link</a>, <strong>strong text</strong>,
+      <em>emphasis</em>, some <code>inline code</code>, a bit of
+      <mark>highlighted text</mark>, a <kbd>Ctrl</kbd>+<kbd>R</kbd> shortcut, and
+      <small>some small print</small>. Select this sentence to see the random
+      <code>::selection</code> highlight color.
+    </p>
+
+    <blockquote>
+      Randomness is the spice of layout. A new seed every load keeps the universe
+      honest — and slightly nauseating.
+    </blockquote>
+
+    <div class="chaos-row">
+      <div>
+        <h4>Unordered list</h4>
+        <ul>
+          <li>Random marker glyph</li>
+          <li>Random marker color</li>
+          <li>Random marker size</li>
+          <li>Random everything</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Ordered list</h4>
+        <ol>
+          <li>First chaotic thing</li>
+          <li>Second chaotic thing</li>
+          <li>Third chaotic thing</li>
+        </ol>
+      </div>
+      <div>
+        <h4>Description list</h4>
+        <dl>
+          <dt>random()</dt>
+          <dd>Picks a number in a range.</dd>
+          <dt>random-item()</dt>
+          <dd>Picks a value from a list.</dd>
+        </dl>
+      </div>
+    </div>
+
+    <h3>A table</h3>
+    <table>
+      <thead>
+        <tr><th>Property</th><th>Function used</th><th>Vibe</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>color</td><td>random()</td><td>unhinged</td></tr>
+        <tr><td>cursor</td><td>random-item()</td><td>confusing</td></tr>
+        <tr><td>list-style-type</td><td>random-item()</td><td>delightful</td></tr>
+        <tr><td>accent-color</td><td>random()</td><td>tasteful?</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Progress & meter</h3>
+    <p><label>Loading entropy: <progress value="0.7"></progress></label></p>
+    <p><label>Disk randomness: <meter min="0" max="1" value="0.6"></meter></label></p>
+
+    <details>
+      <summary>What is this sorcery?</summary>
+      <p>It's the CSS <code>random()</code> function. Each declaration that uses it
+        gets a fresh random value generated when the page loads. Reload and every
+        seed changes at once — no JavaScript involved.</p>
+    </details>
+
+    <h3>An image (with a random filter)</h3>
+    <img width="120" height="120" alt="a friendly blob"
+      src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='52' fill='%23ff6ec7'/%3E%3Ccircle cx='44' cy='50' r='8' fill='%23fff'/%3E%3Ccircle cx='76' cy='50' r='8' fill='%23fff'/%3E%3Cpath d='M40 76 q20 22 40 0' stroke='%23fff' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+
+    <div class="chaos-row">
+      <button type="button">Default</button>
+      <input type="button" value="Input button">
+      <input type="submit" value="Submit button">
+      <input type="reset" value="Reset button">
+      <a class="btn" href="" role="button">Link button</a>
+    </div>
+  </section>
+
+  <footer>
+    <hr>
+    <p><small>Built with <strong>chaos.css</strong> · powered by the native CSS
+      <code>random()</code> function · 0 bytes of JavaScript · refresh for a new
+      reality.</small></p>
+  </footer>
+
+</body>
+</html>

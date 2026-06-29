@@ -1,0 +1,401 @@
+/* ============================================================================
+   chaos.css  —  every page load is a completely different page.
+
+   A tiny, JavaScript-free CSS library built entirely on the native CSS
+   random() and random-item() functions. Drop it on any HTML and each reload
+   re-seeds every value, so the page is reborn from scratch with no scripting.
+
+   HOW IT WORKS
+   ------------
+   • random(min, max[, step])      → a random number/length/angle/time/%.
+   • random-item(--key, a, b, c)   → randomly picks one value from a list,
+                                      perfect for discrete keywords.
+   • A *registered* custom property whose initial-value is random() computes
+     ONCE per load and is then a constant — we use that as a shared "theme
+     seed" so the whole page coordinates around one random hue each reload,
+     while every element still jitters independently on top (total chaos).
+
+   PUBLIC HOOKS (optional, used by example.html)
+   ---------------------------------------------
+   • #chaos-unsupported   → a banner you place in the page; it is shown by
+                            default and auto-hidden where random() is supported.
+   • .chaos-reshuffle     → style for a "reload me" link (use <a href="">).
+   • .chaos-row           → a flex container whose direction / wrapping /
+                            alignment / gap are randomized each load.
+   • .btn, .card          → convenience classes the demo leans on.
+
+   BROWSER SUPPORT
+   ---------------
+   random() is experimental and NOT Baseline. It works today in Safari and in
+   recent Chromium behind "Experimental Web Platform Features". Browsers without
+   support simply ignore these declarations and reveal #chaos-unsupported.
+   ============================================================================ */
+
+/* ---------------------------------------------------------------------------
+   1. THE THEME SEED
+   We want ONE random base hue per page load, shared by every element, so the
+   whole page coordinates around a single color each reload.
+
+   The trick: a *registered* custom property that inherits, *set on :root* with
+   random(). It computes a single number right here on the root element, and
+   because it's registered + inheriting, that one computed number flows down to
+   every element. No `element-shared` keyword needed (that keyword isn't
+   supported everywhere yet). Note we must NOT put random() in `initial-value` —
+   initial values have to be identical for all elements, so random() is illegal
+   there; setting it in a normal declaration on :root is what works.
+   --------------------------------------------------------------------------- */
+@property --chaos-hue {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+:root {
+  --chaos-hue: random(0, 360);                   /* one hue, computed once, inherited */
+  --chaos-accent: calc(var(--chaos-hue) + 180);  /* complementary */
+  --chaos-alt: calc(var(--chaos-hue) + 40);      /* analogous     */
+  color-scheme: light dark;
+}
+
+/* ---------------------------------------------------------------------------
+   2. THE UNIVERSAL CHAOS
+   The * selector sets as many random properties as possible. Numeric random()
+   calls below omit a caching key, so they default to `auto`: every property on
+   every element gets its own independent random value (regenerated each load).
+   Colors are anchored to the shared --chaos-hue but jitter wildly — and since
+   this is "total chaos", text color is NOT contrast-constrained: some reloads
+   will be gloriously hard to read. That's the point.
+   --------------------------------------------------------------------------- */
+* {
+  /* --- color (themed base hue + independent per-element jitter) --- */
+  color: hsl(
+    calc(var(--chaos-hue) + random(-60, 60))
+    random(35%, 100%)
+    random(8%, 92%)
+  );
+  background-color: hsl(
+    calc(var(--chaos-accent) + random(-55, 55))
+    random(25%, 95%)
+    random(10%, 94%)
+    / random(0.55, 1)
+  );
+
+  /* --- borders ---
+     random-item() is newer than random() and not in every engine yet (e.g. it
+     works in Safari but not current Chromium). So everywhere we use it we first
+     set a plain fallback that survives if the random-item() line is dropped —
+     here, `solid`, so borders still appear. This is progressive enhancement:
+     numeric chaos everywhere, extra keyword chaos where random-item() exists. */
+  border-width: random(0px, 6px);
+  border-style: solid;
+  border-style: random-item(--bs, solid, dashed, dotted, double, groove, ridge);
+  border-color: hsl(calc(var(--chaos-hue) + random(-90, 90)) 80% 58%);
+  border-radius: random(0px, 30px);
+
+  /* --- box model --- */
+  margin: random(0px, 9px);
+  padding: random(2px, 16px);
+
+  /* --- transforms (independent of `transform`, so they compose with anims) --- */
+  rotate: random(-9deg, 9deg);
+  scale: random(0.95, 1.05);
+
+  /* --- depth --- */
+  box-shadow:
+    random(-8px, 8px) random(-8px, 8px) random(0px, 18px)
+    hsl(var(--chaos-accent) 80% 50% / 0.45);
+  text-shadow:
+    random(-3px, 3px) random(-3px, 3px) random(0px, 6px)
+    hsl(var(--chaos-hue) 70% 50% / 0.5);
+
+  /* --- color life: a slow hue drift on everything (no motion, just shimmer) --- */
+  filter: hue-rotate(random(-40deg, 40deg));
+  animation-name: chaos-hue-drift;
+  animation-duration: random(4s, 16s);
+  animation-delay: random(-12s, 0s);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+
+  /* --- never fully vanish (opacity multiplies through nesting) --- */
+  opacity: random(0.86, 1);
+
+  /* --- type --- */
+  font-size: random(0.85rem, 1.4rem);
+  font-weight: random(300, 800, 100);
+  font-style: random-item(--fst, normal, normal, italic, oblique);
+  font-family: random-item(--fam,
+    system-ui, ui-serif, ui-monospace, cursive, fantasy, Georgia, Palatino, "Courier New");
+  text-transform: random-item(--ttr, none, none, none, uppercase, lowercase, capitalize);
+  letter-spacing: random(-0.5px, 2px);
+  line-height: random(1.15, 1.9);
+}
+
+@keyframes chaos-hue-drift {
+  from { filter: hue-rotate(-25deg); }
+  to   { filter: hue-rotate(25deg); }
+}
+
+/* A gentle bob/spin used by the more playful elements below. */
+@keyframes chaos-wobble {
+  from { transform: translateY(-3px) rotate(-2deg); }
+  to   { transform: translateY(3px) rotate(2deg); }
+}
+
+/* Respect users who don't want motion: keep the random *layout*, drop animation. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   3. THE STAGE
+   Keep the document itself roughly upright so content stays on-screen, but give
+   it a randomized, theme-coordinated backdrop. overflow-x is clipped so tilted
+   children can't spawn a horizontal scrollbar.
+   --------------------------------------------------------------------------- */
+html {
+  overflow-x: clip;
+  background: hsl(var(--chaos-hue) 35% random(8%, 90%));
+  rotate: 0deg;
+  scale: 1;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: clamp(12px, 4vw, 48px);
+  rotate: random(-1.5deg, 1.5deg); /* a barely-tipsy page, not a fallen-over one */
+  scale: 1;
+  background:
+    radial-gradient(60% 50% at random(0%, 100%) random(0%, 100%),
+      hsl(var(--chaos-accent) 85% 62% / 0.55), transparent 70%),
+    radial-gradient(50% 60% at random(0%, 100%) random(0%, 100%),
+      hsl(var(--chaos-alt) 85% 60% / 0.45), transparent 70%),
+    linear-gradient(random(0deg, 360deg),
+      hsl(var(--chaos-hue) 55% 72%), hsl(var(--chaos-alt) 55% 60%));
+}
+
+/* ---------------------------------------------------------------------------
+   4. ELEMENT-SPECIFIC CHAOS
+   These override the * baseline (higher specificity) to show off properties
+   that only really shine on particular elements.
+   --------------------------------------------------------------------------- */
+
+/* Headings — destroy the hierarchy: every level a random dramatic size. */
+h1, h2, h3, h4, h5, h6 {
+  font-size: random(1.4rem, 4.5rem);
+  rotate: random(-6deg, 6deg);
+  letter-spacing: random(-2px, 6px);
+  text-transform: random-item(--htt, none, uppercase, capitalize, lowercase);
+  text-shadow:
+    random(-7px, 7px) random(-7px, 7px) 0 hsl(var(--chaos-accent) 90% 55%),
+    random(-7px, 7px) random(-7px, 7px) 0 hsl(var(--chaos-hue) 90% 60%);
+  animation-name: chaos-wobble;
+  animation-duration: random(2s, 6s);
+}
+
+/* Links — text-decoration is a link's playground. */
+a {
+  text-decoration-line: underline;
+  text-decoration-color: hsl(calc(var(--chaos-accent) + random(-60, 60)) 90% 55%);
+  text-decoration-style: random-item(--tds, solid, wavy, dashed, dotted, double);
+  text-decoration-thickness: random(1px, 5px);
+  text-underline-offset: random(1px, 7px);
+  cursor: random-item(--lcur, pointer, grab, help, alias, cell, context-menu);
+}
+
+/* Buttons — cursor + shape + a hover that overreacts. */
+button,
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+.btn {
+  cursor: random-item(--cur,
+    pointer, grab, crosshair, cell, zoom-in, help, progress, grabbing, copy, all-scroll);
+  border-radius: random(0px, 40px);
+  padding: random(6px, 14px) random(12px, 32px);
+  box-shadow: random(-6px, 6px) random(2px, 10px) random(2px, 16px)
+    hsl(var(--chaos-accent) 80% 45% / 0.6);
+  rotate: random(-4deg, 4deg);
+  scale: random(0.92, 1.12);
+  transition: transform .15s ease, rotate .15s ease, scale .15s ease, filter .15s ease;
+  animation-name: chaos-wobble;
+  animation-duration: random(1.5s, 4s);
+}
+
+button:hover,
+input[type="button"]:hover,
+input[type="submit"]:hover,
+input[type="reset"]:hover,
+.btn:hover {
+  scale: random(1.12, 1.45);
+  rotate: random(-12deg, 12deg);
+  filter: brightness(1.2) saturate(1.6);
+}
+
+/* Form controls — accent-color and caret-color are made for these. */
+input,
+textarea,
+select {
+  caret-color: hsl(calc(var(--chaos-accent) + random(-90, 90)) 100% 55%);
+  border-radius: random(0px, 18px);
+  text-align: random-item(--ta, left, left, center, right);
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"],
+progress,
+meter,
+select {
+  accent-color: hsl(calc(var(--chaos-hue) + random(-120, 120)) 90% 55%);
+}
+
+::placeholder {
+  color: hsl(calc(var(--chaos-accent) + random(-60, 60)) 70% 62%);
+  font-style: random-item(--pfs, italic, normal, oblique);
+  opacity: 0.85;
+}
+
+/* Lists — list-style-type with random-item can even pick emoji markers. */
+ul, ol {
+  list-style-type: random-item(--lst, disc, circle, square, "🎲", "★", "✦", "→", "♦", decimal);
+  list-style-position: random-item(--lsp, inside, outside);
+}
+
+li::marker {
+  color: hsl(calc(var(--chaos-hue) + random(-120, 120)) 100% 55%);
+  font-size: random(0.8em, 1.7em);
+}
+
+/* The text selection highlight gets its own random colors. */
+::selection {
+  background: hsl(calc(var(--chaos-accent) + random(-80, 80)) 90% 55%);
+  color: hsl(var(--chaos-hue) 90% 12%);
+  text-shadow: none;
+}
+
+/* Blockquotes — random fancy left rule + random quotation marks. */
+blockquote {
+  border-left-width: random(3px, 12px);
+  border-left-style: solid; /* fallback so the left rule shows without random-item() */
+  border-left-style: random-item(--bqs, solid, dashed, double, ridge);
+  border-left-color: hsl(var(--chaos-accent) 80% 55%);
+  padding-left: random(10px, 28px);
+  font-style: random-item(--bqi, italic, normal, oblique);
+  quotes: random-item(--q, "«" "»", "“" "”", "‹" "›", "「" "」", "‟" "„");
+}
+blockquote::before { content: open-quote; }
+blockquote::after  { content: close-quote; }
+
+/* Rules become random gradient bars. */
+hr {
+  border: none;
+  height: random(2px, 12px);
+  border-radius: random(0px, 8px);
+  rotate: random(-3deg, 3deg);
+  background: linear-gradient(random(0deg, 360deg),
+    hsl(var(--chaos-hue) 90% 55%), hsl(var(--chaos-accent) 90% 55%));
+}
+
+/* Images — go full Instagram-filter-gone-wrong. */
+img {
+  filter:
+    hue-rotate(random(0deg, 360deg))
+    saturate(random(0.4, 3))
+    contrast(random(0.8, 1.6));
+  border-radius: random(0px, 50%);
+  rotate: random(-9deg, 9deg);
+}
+
+/* Tables — random collapse mode and per-cell coloring. */
+table {
+  border-collapse: random-item(--bcl, separate, collapse);
+  border-spacing: random(0px, 6px);
+}
+td, th {
+  border: random(1px, 4px) solid hsl(calc(var(--chaos-hue) + random(-90, 90)) 70% 55%);
+  padding: random(4px, 14px);
+}
+
+/* ---------------------------------------------------------------------------
+   5. RANDOMIZED LAYOUT CONTAINERS
+   Opt-in chaos for *layout* — direction, wrap, justification and gap — kept to
+   a class so it doesn't turn every paragraph into a flexbox.
+   --------------------------------------------------------------------------- */
+.chaos-row {
+  display: flex;
+  flex-direction: random-item(--fd, row, row-reverse, column, column-reverse);
+  flex-wrap: wrap;
+  gap: random(4px, 24px);
+  justify-content: random-item(--jc,
+    flex-start, center, flex-end, space-between, space-around, space-evenly);
+  align-items: random-item(--ai, stretch, center, flex-start, flex-end, baseline);
+}
+
+/* ---------------------------------------------------------------------------
+   6. PUBLIC HOOKS
+   --------------------------------------------------------------------------- */
+
+/* The "reload for a fresh universe" link. Themed but kept high-contrast and
+   clickable (class beats *). <a href=""> reloads the current page, no JS. */
+.chaos-reshuffle {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 99999;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 2px solid hsl(var(--chaos-hue) 90% 88%);
+  background: hsl(var(--chaos-hue) 75% 18%);
+  color: hsl(var(--chaos-hue) 95% 92%);
+  text-decoration: none;
+  font: 700 15px/1 system-ui, sans-serif;
+  letter-spacing: 0;
+  box-shadow: 0 6px 20px hsl(var(--chaos-hue) 80% 10% / 0.5);
+  rotate: 0deg;
+  scale: 1;
+  animation: none;
+}
+.chaos-reshuffle:hover {
+  scale: 1.08;
+}
+
+/* Unsupported-browser banner: shown by default, hidden where random() parses.
+   In unsupported browsers every random() declaration above is invalid and
+   dropped, so these explicit, readable styles survive. */
+#chaos-unsupported {
+  display: block;
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 99999;
+  margin: 0;
+  padding: 14px 18px;
+  background: #b00020;
+  color: #fff;
+  font: 600 16px/1.45 system-ui, sans-serif;
+  text-align: center;
+  letter-spacing: 0;
+  border: none;
+  border-radius: 0;
+  rotate: 0deg;
+  scale: 1;
+  opacity: 1;
+  text-shadow: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  animation: none;
+}
+#chaos-unsupported code {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: ui-monospace, "Courier New", monospace;
+}
+
+@supports (width: random(1px, 2px)) {
+  #chaos-unsupported { display: none; }
+}
